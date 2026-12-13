@@ -51,7 +51,7 @@ def _gemini(image_bytes, media_type):
     import logging
     import time
     log = logging.getLogger("engine")
-    models = [os.getenv("GEMINI_MODEL", "gemini-flash-latest"), "gemini-flash-lite-latest"]
+    models = [os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest"), "gemini-flash-latest"]
     errors = []
     for model in models:
         t = time.time()
