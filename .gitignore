@@ -1,3 +1,5 @@
 __pycache__/
 signal.json
 .env
+settings.env
+venv/
