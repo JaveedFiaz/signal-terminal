@@ -46,9 +46,35 @@ def parse_reply(text):
     return out
 
 
+def _gemini(image_bytes, media_type):
+    """Free tier: key from aistudio.google.com, no card needed."""
+    import urllib.error
+    import urllib.request
+    model = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    body = {
+        "contents": [{"parts": [
+            {"inline_data": {"mime_type": media_type, "data": base64.b64encode(image_bytes).decode()}},
+            {"text": PROMPT},
+        ]}],
+        "generationConfig": {"temperature": 0, "responseMimeType": "application/json"},
+    }
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers={
+        "Content-Type": "application/json", "x-goog-api-key": os.getenv("GEMINI_API_KEY")})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = json.load(r)
+    except urllib.error.HTTPError as e:
+        raise ValueError(f"Gemini error {e.code}: {e.read().decode()[:200]}")
+    parts = data["candidates"][0]["content"]["parts"]
+    return parse_reply("".join(p.get("text", "") for p in parts))
+
+
 def extract_levels(image_bytes, media_type):
+    if os.getenv("GEMINI_API_KEY"):
+        return _gemini(image_bytes, media_type)
     if not os.getenv("ANTHROPIC_API_KEY"):
-        raise ValueError("ANTHROPIC_API_KEY is not set - enter the levels manually.")
+        raise ValueError("No chart-reading key set (add GEMINI_API_KEY, free) - enter the levels manually.")
     import anthropic
     client = anthropic.Anthropic()
     msg = client.messages.create(
