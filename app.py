@@ -196,4 +196,4 @@ if __name__ == "__main__":
     from waitress import serve
     port = int(os.getenv("PORT", "8080"))
     print(f"Signal Terminal on port {port}")
-    serve(app, host="0.0.0.0", port=port, threads=4)
+    serve(app, host=os.getenv("HOST", "0.0.0.0"), port=port, threads=4)
