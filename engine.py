@@ -153,20 +153,12 @@ class Engine:
     def _connect(self):
         if self.data:
             return
-        import ccxt
+        from binance_client import BinanceFutures
         if os.getenv("BINANCE_API_KEY"):
-            self.ex = ccxt.binanceusdm({
-                "apiKey": os.getenv("BINANCE_API_KEY"),
-                "secret": os.getenv("BINANCE_API_SECRET", ""),
-                "enableRateLimit": True,
-            })
-            if DEMO:
-                self.ex.enable_demo_trading(True)
-            self.ex.load_markets()
+            self.ex = BinanceFutures(os.getenv("BINANCE_API_KEY"), os.getenv("BINANCE_API_SECRET", ""))
             self.data = self.ex
         else:
-            self.data = ccxt.binanceusdm({"enableRateLimit": True})
-            self.data.load_markets()
+            self.data = BinanceFutures()
 
     # ---------- control ----------
     def start(self):
