@@ -134,7 +134,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:5px 4px;bord
 </div>
 
 <div class="card"><h2>1 · Upload signal chart</h2>
-<form method="post" action="/upload" enctype="multipart/form-data" class="row">
+<form method="post" action="/upload" enctype="multipart/form-data" class="row"
+ onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent='Reading chart… up to 1 min';">
 <input type="file" name="chart" accept="image/*" required><button>Read levels</button></form>
 <p class="mut" style="margin:8px 0 0">The AI reads the numbers. Always check them before activating.</p></div>
 

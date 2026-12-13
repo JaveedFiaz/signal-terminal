@@ -48,9 +48,28 @@ def parse_reply(text):
 
 def _gemini(image_bytes, media_type):
     """Free tier: key from aistudio.google.com, no card needed."""
+    import logging
+    import time
+    log = logging.getLogger("engine")
+    models = [os.getenv("GEMINI_MODEL", "gemini-flash-latest"), "gemini-flash-lite-latest"]
+    errors = []
+    for model in models:
+        t = time.time()
+        log.info(f"Reading chart with {model}...")
+        try:
+            out = _gemini_call(model, image_bytes, media_type)
+            log.info(f"Chart read in {time.time() - t:.0f}s")
+            return out
+        except Exception as e:
+            log.warning(f"{model} failed after {time.time() - t:.0f}s: {e}")
+            errors.append(f"{model}: {e}")
+    raise ValueError(" | ".join(errors))
+
+
+def _gemini_call(model, image_bytes, media_type):
+    import socket
     import urllib.error
     import urllib.request
-    model = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = {
         "contents": [{"parts": [
@@ -62,10 +81,12 @@ def _gemini(image_bytes, media_type):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers={
         "Content-Type": "application/json", "x-goog-api-key": os.getenv("GEMINI_API_KEY")})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with urllib.request.urlopen(req, timeout=40) as r:
             data = json.load(r)
     except urllib.error.HTTPError as e:
         raise ValueError(f"Gemini error {e.code}: {e.read().decode()[:200]}")
+    except (socket.timeout, TimeoutError, urllib.error.URLError) as e:
+        raise ValueError(f"no reply from Gemini ({e})")
     parts = data["candidates"][0]["content"]["parts"]
     return parse_reply("".join(p.get("text", "") for p in parts))
 
