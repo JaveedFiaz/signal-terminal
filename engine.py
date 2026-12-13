@@ -217,12 +217,24 @@ class Engine:
 
     # ---------- loop ----------
     def _loop(self):
+        import re
         while True:
+            wait = POLL_SECONDS
             try:
                 self._tick()
             except Exception as e:
-                log.error(f"Loop error: {e}")
-            time.sleep(POLL_SECONDS)
+                msg = str(e)
+                m = re.search(r"banned until (\d{13})", msg)
+                if m or " 418 " in msg or " 429 " in msg:
+                    # Keep hitting Binance during a ban and it gets longer: back off fully.
+                    until = int(m.group(1)) / 1000 if m else time.time() + 300
+                    wait = max(60, until - time.time() + 5)
+                    pk = time.strftime("%H:%M", time.gmtime(until + 5 * 3600))
+                    log.error(f"Binance is blocking this server's IP (shared hosting IP) until "
+                              f"{pk} PKT. Pausing until then - no requests sent.")
+                else:
+                    log.error(f"Loop error: {msg[:300]}")
+            time.sleep(wait)
 
     def _tick(self):
         with self.lock:
