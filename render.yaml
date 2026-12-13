@@ -1,0 +1,23 @@
+# One-click deploy on Render (https://render.com). Render sets PORT itself.
+services:
+  - type: web
+    name: signal-terminal
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DRY_RUN
+        value: "true"
+      - key: APP_PASSWORD
+        sync: false
+      - key: BINANCE_API_KEY
+        sync: false
+      - key: BINANCE_API_SECRET
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false

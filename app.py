@@ -169,7 +169,27 @@ const px=document.getElementById('px');if(px&&s.price)px.textContent=s.price;}ca
 </script></body></html>"""
 
 
+def _keep_awake():
+    """Render free plan sleeps after 15 idle minutes; ping ourselves so the bot keeps watching."""
+    import threading
+    import time
+    import urllib.request
+    url = os.getenv("RENDER_EXTERNAL_URL")
+    if not url:
+        return
+
+    def loop():
+        while True:
+            time.sleep(600)
+            try:
+                urllib.request.urlopen(url.rstrip("/") + "/health", timeout=20).read()
+            except Exception as e:
+                engine.log.warning(f"Keep-awake ping failed: {e}")
+    threading.Thread(target=loop, daemon=True).start()
+
+
 ENG.start()
+_keep_awake()
 
 if __name__ == "__main__":
     from waitress import serve
