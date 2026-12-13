@@ -13,11 +13,20 @@ if errorlevel 1 (
   exit /b
 )
 
-if not exist venv\Scripts\python.exe (
-  echo  First-time setup, please wait 1-2 minutes...
-  python -m venv venv
-  venv\Scripts\python -m pip install -q --upgrade pip
-  venv\Scripts\python -m pip install -q -r requirements.txt
+if not exist venv\Scripts\python.exe python -m venv venv
+if not exist venv\Lib\site-packages\flask (
+  echo  First-time setup, please wait 2-3 minutes...
+  set AIOHTTP_NO_EXTENSIONS=1
+  set MULTIDICT_NO_EXTENSIONS=1
+  set YARL_NO_EXTENSIONS=1
+  set FROZENLIST_NO_EXTENSIONS=1
+  set PROPCACHE_NO_EXTENSIONS=1
+  venv\Scripts\python -m pip install --prefer-binary -r requirements.txt > install-log.txt 2>&1
+)
+if not exist venv\Lib\site-packages\flask (
+  echo  Setup failed. Details are in install-log.txt
+  pause
+  exit /b
 )
 
 if not exist settings.env (

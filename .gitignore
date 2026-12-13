@@ -3,3 +3,4 @@ signal.json
 .env
 settings.env
 venv/
+install-log.txt
